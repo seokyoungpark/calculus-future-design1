@@ -24,6 +24,7 @@
       <a href="#hero" class="nav-logo">Calculus × Design</a>
       <ul class="nav-links" id="navLinks">
         <li><a href="#examples">실생활</a></li>
+        <li><a href="#concepts">개념</a></li>
         <li><a href="#experience">체험</a></li>
         <li><a href="#principles">원리</a></li>
         <li><a href="#future">미래</a></li>
@@ -81,7 +82,98 @@
     </div>
   </section>
 
-  <!-- 3. 직접 체험 -->
+  <!-- 3. 미적분의 개념 쉽게 이해하기 -->
+  <section class="section section-alt" id="concepts">
+    <div class="container">
+      <header class="section-header reveal">
+        <span class="section-tag">Basics</span>
+        <h2>미적분이란 무엇일까?</h2>
+        <p>어렵지 않아요 — 변화와 누적, 두 가지 아이디어로 이해해 보세요</p>
+      </header>
+
+      <!-- ① 미분 -->
+      <article class="concept-block glass reveal">
+        <div class="concept-block-inner">
+          <div class="concept-text">
+            <span class="concept-num">①</span>
+            <h3>미분이란?</h3>
+            <p class="concept-desc">
+              미분은 아주 짧은 순간의 변화량이나 기울기를 구하는 방법입니다.
+              자동차의 순간 속도, AI의 움직임, 제품의 곡면 설계 등에 활용됩니다.
+            </p>
+            <p class="concept-live">순간 속도: <strong id="derivSpeed">0</strong> km/h · 기울기: <strong id="derivSlope">0</strong></p>
+          </div>
+          <div class="concept-canvas-wrap">
+            <canvas id="conceptDerivCanvas"></canvas>
+          </div>
+        </div>
+      </article>
+
+      <!-- ② 적분 -->
+      <article class="concept-block glass reveal">
+        <div class="concept-block-inner concept-block-reverse">
+          <div class="concept-text">
+            <span class="concept-num">②</span>
+            <h3>적분이란?</h3>
+            <p class="concept-desc">
+              적분은 무수히 많은 작은 조각을 더하여 전체를 구하는 방법입니다.
+              넓이와 부피를 계산하고, 건축물과 제품의 형태를 설계하는 데 활용됩니다.
+            </p>
+          </div>
+          <div class="concept-dual-canvas">
+            <div class="concept-mini-demo">
+              <span>넓이 — 작은 직사각형이 모여</span>
+              <canvas id="conceptAreaCanvas"></canvas>
+            </div>
+            <div class="concept-mini-demo">
+              <span>부피 — 얇은 원판이 쌓여</span>
+              <canvas id="conceptVolumeCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ③ 미분과 적분의 관계 -->
+      <div class="concept-compare reveal">
+        <div class="compare-card glass compare-diff">
+          <h4>미분</h4>
+          <ul>
+            <li>변화</li>
+            <li>기울기</li>
+            <li>순간 속도</li>
+            <li>곡선 분석</li>
+          </ul>
+        </div>
+        <div class="compare-bridge">
+          <p>미분은 <em>변화</em>를 이해하고,<br>적분은 그것들을 모아 <em>전체</em>를 계산합니다.</p>
+        </div>
+        <div class="compare-card glass compare-int">
+          <h4>적분</h4>
+          <ul>
+            <li>누적</li>
+            <li>넓이</li>
+            <li>부피</li>
+            <li>전체 계산</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ④ 실제 활용 분야 -->
+      <header class="concept-subheader reveal">
+        <h3>④ 실제 활용 분야</h3>
+      </header>
+      <div class="concept-fields" id="conceptFields"></div>
+
+      <!-- ⑤ 퀴즈 -->
+      <header class="concept-subheader reveal">
+        <h3>⑤ 작은 퀴즈</h3>
+        <p>3문제만 풀어 보며 이해를 확인해 보세요!</p>
+      </header>
+      <div class="quiz-wrap reveal" id="quizWrap"></div>
+    </div>
+  </section>
+
+  <!-- 4. 직접 체험 -->
   <section class="section section-alt" id="experience">
     <div class="container">
       <header class="section-header reveal">
@@ -298,6 +390,23 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- 마무리 메시지 -->
+  <section class="finale" id="finale">
+    <canvas class="finale-lines" id="finaleLines" aria-hidden="true"></canvas>
+    <div class="finale-gradient"></div>
+    <div class="container finale-content reveal">
+      <p class="finale-main">
+        이로써 미적분이 일상에서 굉장히 중요하게 쓰이고 있다는 사실을 알 수 있습니다.
+      </p>
+      <p class="finale-main">
+        미적분을 디자인에 잘 적용하면 더 유용하고, 더 많은 사람들에게 도움이 되는 디자인을 만들 수 있지 않을까요?
+      </p>
+      <p class="finale-sub">
+        수학은 공식을 외우는 학문이 아니라,<br>세상을 더 편리하게 만드는 도구입니다.
+      </p>
     </div>
   </section>
 

@@ -1495,6 +1495,371 @@ function initPrinciples() {
 }
 
 /* ============================================================
+   9b. 미적분 개념 — 애니메이션 & 퀴즈
+   ============================================================ */
+
+/** ④ 실제 활용 분야 데이터 */
+const CONCEPT_FIELDS = [
+  { icon: '🚗', name: '자동차 설계', desc: '공기저항과 곡면을 미분·적분으로 최적화합니다.' },
+  { icon: '🏛️', name: '건축', desc: '곡선 구조의 안정성과 공간 활용을 계산합니다.' },
+  { icon: '🏥', name: '의료기기', desc: '인체 곡선에 맞춘 맞춤형 디자인에 활용됩니다.' },
+  { icon: '✈️', name: '항공기', desc: '날개 곡률과 양력을 정밀하게 설계합니다.' },
+  { icon: '🤖', name: 'AI 로봇', desc: '관절 속도·경로를 미분·적분으로 제어합니다.' },
+  { icon: '📱', name: '스마트폰', desc: '곡면 디자인과 인체공학을 수학적으로 설계합니다.' },
+  { icon: '🎮', name: '게임 그래픽', desc: '캐릭터 움직임과 곡면 렌더링에 사용됩니다.' },
+  { icon: '🎨', name: '3D 디자인', desc: '표면적·부피 계산으로 정밀한 모델을 만듭니다.' }
+];
+
+/** ⑤ 퀴즈 데이터 */
+const QUIZ_DATA = [
+  {
+    question: '미분은 주로 무엇을 구하는 방법일까요?',
+    options: ['전체 넓이', '순간의 변화량·기울기', '색깔의 밝기', '무게의 합'],
+    answer: 1,
+    explain: '미분은 아주 짧은 순간의 변화량이나 기울기를 구하는 방법입니다. 자동차의 순간 속도도 미분으로 구할 수 있어요!'
+  },
+  {
+    question: '적분을 이용하면 무엇을 구할 수 있을까요?',
+    options: ['순간 속도', '접선의 기울기', '넓이와 부피', '온도 변화율'],
+    answer: 2,
+    explain: '적분은 무수히 많은 작은 조각을 더해 전체 넓이나 부피를 구합니다. 체험 코너에서 직접 확인해 보세요!'
+  },
+  {
+    question: '미분과 적분의 관계로 가장 알맞은 것은?',
+    options: ['서로 전혀 관련 없다', '미분은 변화, 적분은 누적·전체', '적분만 디자인에 쓰인다', '미분은 넓이만 구한다'],
+    answer: 1,
+    explain: '미분은 변화를 이해하고, 적분은 그 변화들을 모아 전체를 계산합니다. 둘은 짝처럼 함께 쓰입니다!'
+  }
+];
+
+/** 활용 분야 카드 렌더링 */
+function renderConceptFields() {
+  const el = document.getElementById('conceptFields');
+  if (!el) return;
+  el.innerHTML = CONCEPT_FIELDS.map(f => `
+    <div class="field-card reveal">
+      <div class="field-icon">${f.icon}</div>
+      <h4>${f.name}</h4>
+      <p>${f.desc}</p>
+    </div>
+  `).join('');
+  initRevealAnimations();
+}
+
+/** ① 미분 애니메이션 — 자동차·곡선·접선 */
+function initConceptDerivDemo() {
+  const canvas = document.getElementById('conceptDerivCanvas');
+  const speedEl = document.getElementById('derivSpeed');
+  const slopeEl = document.getElementById('derivSlope');
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  let cssW = 360;
+  let cssH = 220;
+  let t = 0;
+
+  function layout() {
+    const size = resizeCanvasToContainer(canvas, 360 / 220);
+    cssW = size.width;
+    cssH = size.height;
+  }
+
+  /** 곡선 y = f(x) */
+  function curveY(x) {
+    const nx = x / cssW;
+    return cssH * 0.72 - Math.sin(nx * Math.PI * 1.2) * cssH * 0.22 - nx * cssH * 0.08;
+  }
+
+  function curveDy(x) {
+    const nx = x / cssW;
+    const dnx = 1 / cssW;
+    return (curveY(x + 2) - curveY(x - 2)) / 4;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    /* 도로 */
+    ctx.fillStyle = 'rgba(0,113,227,0.06)';
+    ctx.fillRect(0, cssH * 0.55, cssW, cssH * 0.45);
+
+    /* 곡선 */
+    ctx.beginPath();
+    for (let x = 0; x <= cssW; x += 2) {
+      if (x === 0) ctx.moveTo(x, curveY(x));
+      else ctx.lineTo(x, curveY(x));
+    }
+    ctx.strokeStyle = '#0071e3';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    const px = (Math.sin(t * 0.02) * 0.5 + 0.5) * (cssW - 40) + 20;
+    const py = curveY(px);
+    const slope = curveDy(px);
+    const angle = Math.atan(slope);
+
+    /* 접선 */
+    const len = 55;
+    ctx.beginPath();
+    ctx.moveTo(px - Math.cos(angle) * len, py - Math.sin(angle) * len);
+    ctx.lineTo(px + Math.cos(angle) * len, py + Math.sin(angle) * len);
+    ctx.strokeStyle = '#34c759';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    /* 자동차 (점 + 아이콘) */
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(angle);
+    ctx.fillStyle = '#0071e3';
+    ctx.beginPath();
+    ctx.rect(-14, -8, 28, 16);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(4, -5, 8, 6);
+    ctx.restore();
+
+    /* 속도·기울기 표시 */
+    const speed = Math.abs(slope) * 120 + 20;
+    if (speedEl) speedEl.textContent = speed.toFixed(0);
+    if (slopeEl) slopeEl.textContent = slope.toFixed(2);
+
+    t++;
+    requestAnimationFrame(draw);
+  }
+
+  layout();
+  observeResize(canvas.parentElement, layout);
+  draw();
+}
+
+/** ② 적분 — 직사각형 넓이 애니메이션 */
+function initConceptAreaDemo() {
+  const canvas = document.getElementById('conceptAreaCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let cssW = 200;
+  let cssH = 160;
+  let n = 1;
+  let frame = 0;
+
+  function layout() {
+    const size = resizeCanvasToContainer(canvas, 200 / 160);
+    cssW = size.width;
+    cssH = size.height;
+  }
+
+  function fn(x) {
+    const t = x / cssW;
+    return cssH * 0.85 - t * t * cssH * 0.55;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, cssW, cssH);
+    frame++;
+    if (frame % 40 === 0 && n < 20) n++;
+
+    ctx.beginPath();
+    for (let x = 0; x <= cssW; x++) {
+      if (x === 0) ctx.moveTo(x, fn(x));
+      else ctx.lineTo(x, fn(x));
+    }
+    ctx.lineTo(cssW, cssH);
+    ctx.lineTo(0, cssH);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(0,113,227,0.08)';
+    ctx.fill();
+
+    const bars = n;
+    const dx = cssW / bars;
+    for (let i = 0; i < bars; i++) {
+      const x = i * dx;
+      const h = cssH - fn(x + dx / 2);
+      ctx.fillStyle = `rgba(0, 113, 227, ${0.25 + (i / bars) * 0.35})`;
+      ctx.fillRect(x, fn(x + dx / 2), dx - 1, h);
+    }
+
+    ctx.beginPath();
+    for (let x = 0; x <= cssW; x++) {
+      if (x === 0) ctx.moveTo(x, fn(x));
+      else ctx.lineTo(x, fn(x));
+    }
+    ctx.strokeStyle = '#0071e3';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    if (n >= 20 && frame % 120 === 0) n = 1;
+
+    requestAnimationFrame(draw);
+  }
+
+  layout();
+  observeResize(canvas.parentElement, layout);
+  draw();
+}
+
+/** ② 적분 — 원판 부피 애니메이션 */
+function initConceptVolumeDemo() {
+  const canvas = document.getElementById('conceptVolumeCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let cssW = 200;
+  let cssH = 160;
+  let disks = 1;
+  let frame = 0;
+
+  function layout() {
+    const size = resizeCanvasToContainer(canvas, 200 / 160);
+    cssW = size.width;
+    cssH = size.height;
+  }
+
+  function radiusAt(y) {
+    const t = y / cssH;
+    return (cssW * 0.38) * (1 - t * 0.5);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, cssW, cssH);
+    frame++;
+    if (frame % 35 === 0 && disks < 14) disks++;
+
+    const cx = cssW * 0.55;
+    const totalH = cssH * 0.75;
+    const baseY = cssH * 0.88;
+    const sliceH = totalH / 14;
+
+    /* 회전축 */
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = 'rgba(0,113,227,0.4)';
+    ctx.beginPath();
+    ctx.moveTo(cx - cssW * 0.42, baseY);
+    ctx.lineTo(cx - cssW * 0.42, baseY - totalH - 8);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (let i = 0; i < disks; i++) {
+      const y = baseY - (i + 0.5) * sliceH;
+      const r = radiusAt(i * sliceH);
+      ctx.fillStyle = `rgba(0, 113, 227, ${0.2 + (i / 14) * 0.4})`;
+      ctx.strokeStyle = '#0071e3';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(cx, y, r, sliceH * 0.35, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    if (disks >= 14 && frame % 100 === 0) disks = 1;
+
+    requestAnimationFrame(draw);
+  }
+
+  layout();
+  observeResize(canvas.parentElement, layout);
+  draw();
+}
+
+/** ⑤ 퀴즈 초기화 */
+function initConceptQuiz() {
+  const wrap = document.getElementById('quizWrap');
+  if (!wrap) return;
+
+  wrap.innerHTML = QUIZ_DATA.map((q, qi) => `
+    <div class="quiz-item" data-quiz="${qi}">
+      <p class="quiz-q">Q${qi + 1}. ${q.question}</p>
+      <div class="quiz-options">
+        ${q.options.map((opt, oi) => `
+          <button type="button" class="quiz-opt" data-q="${qi}" data-opt="${oi}">${opt}</button>
+        `).join('')}
+      </div>
+      <div class="quiz-feedback" id="quizFb${qi}"></div>
+    </div>
+  `).join('');
+
+  wrap.querySelectorAll('.quiz-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const qi = parseInt(btn.dataset.q, 10);
+      const oi = parseInt(btn.dataset.opt, 10);
+      const item = wrap.querySelector(`[data-quiz="${qi}"]`);
+      const fb = document.getElementById(`quizFb${qi}`);
+      const q = QUIZ_DATA[qi];
+      if (item.classList.contains('answered-correct') || item.classList.contains('answered-wrong')) return;
+
+      const opts = item.querySelectorAll('.quiz-opt');
+      opts.forEach(o => o.disabled = true);
+
+      if (oi === q.answer) {
+        btn.classList.add('correct');
+        item.classList.add('answered-correct');
+        fb.className = 'quiz-feedback ok show';
+        fb.textContent = '✓ 정답! ' + q.explain;
+      } else {
+        btn.classList.add('wrong');
+        opts[q.answer].classList.add('correct');
+        item.classList.add('answered-wrong');
+        fb.className = 'quiz-feedback no show';
+        fb.textContent = '아쉬워요. ' + q.explain;
+      }
+    });
+  });
+}
+
+/** 마무리 — 곡선 라인 애니메이션 */
+function initFinaleLines() {
+  const canvas = document.getElementById('finaleLines');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let t = 0;
+
+  function resize() {
+    canvas.width = canvas.offsetWidth * Math.min(devicePixelRatio, 2);
+    canvas.height = canvas.offsetHeight * Math.min(devicePixelRatio, 2);
+  }
+
+  function draw() {
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    const dpr = w / (canvas.offsetWidth || 1);
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    const cw = canvas.offsetWidth;
+    const ch = canvas.offsetHeight;
+
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath();
+      ctx.strokeStyle = `rgba(0, 113, 227, ${0.06 + i * 0.02})`;
+      ctx.lineWidth = 1.5;
+      for (let x = 0; x <= cw; x += 4) {
+        const y = ch * 0.5 + Math.sin(x * 0.008 + t * 0.015 + i) * 40 + i * 25;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+    t++;
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+  draw();
+}
+
+function initConcepts() {
+  renderConceptFields();
+  initConceptDerivDemo();
+  initConceptAreaDemo();
+  initConceptVolumeDemo();
+  initConceptQuiz();
+  initFinaleLines();
+}
+
+/* ============================================================
    10. 커뮤니티 게시판 — localStorage
    ============================================================ */
 
@@ -1620,6 +1985,7 @@ function initApp() {
   }
 
   DrawingCanvas.init();
+  initConcepts();
   initPrinciples();
   IdeaBoard.init();
 }
